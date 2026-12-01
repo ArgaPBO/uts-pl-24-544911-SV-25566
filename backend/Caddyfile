@@ -2,6 +2,9 @@
 {
     frankenphp
     auto_https off
+
+    admin 0.0.0.0:2019
+    metrics
 }
 
 :8000 {
