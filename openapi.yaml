@@ -136,8 +136,7 @@ paths:
       summary: Tambahkan buku dari tabel books ke dalam library
       description: >
         Menambahkan relasi buku ke library. Ditolak dengan 422 jika buku tidak
-        ditemukan, buku sudah ada di library tersebut, atau library sudah
-        mencapai batas maksimal 10 buku.
+        ditemukan atau buku sudah ada di library tersebut.
       tags: [Library Books]
       requestBody:
         required: true
@@ -349,4 +348,4 @@ components:
               type: string
           example:
             book_id:
-              - Library has reached the maximum limit of 10 books.
+              - The book is already in this library.

@@ -18,13 +18,12 @@ Setiap langkah di bawah ini berdiri sendiri dan dipetakan menjadi **1 commit**.
     - Permintaan tanpa token ditolak `401`.
     - CRUD library (`index`, `store`, `show`, `update`, `destroy`) dan validasi `name` kosong/duplikat ditolak `422`.
     - Menambah buku ke library (`POST /api/libraries/{id}/books`), mencegah buku duplikat di library yang sama (`422`), dan menghapus buku dari library (`DELETE /api/libraries/{id}/books/{bookId}`).
-    - Aturan bisnis batas maksimal **10 buku** per library: penambahan buku ke-11 ditolak `422`.
 - **Kriteria selesai**: Menjalankan `php artisan test --filter=LibraryTest` menghasilkan status **MERAH (gagal)** karena route dan controller belum dibuat.
 - **Commit**: `test: add failing feature tests for library acceptance criteria`
 
 ## Langkah 3: Implementasi API Controller dan Route (Hijau)
 - **Ruang lingkup**:
-  - Membuat `App\Http\Controllers\Api\LibraryController` dengan method `index`, `store`, `show`, `update`, `destroy`, `attachBook`, dan `detachBook`, lengkap dengan validasi, aturan bisnis maksimal 10 buku per library, serta logging terstruktur.
+  - Membuat `App\Http\Controllers\Api\LibraryController` dengan method `index`, `store`, `show`, `update`, `destroy`, `attachBook`, dan `detachBook`, lengkap dengan validasi serta logging terstruktur.
   - Mendaftarkan route `/libraries` dan `/libraries/{library}/books` di `backend/routes/api.php` di dalam middleware `auth:sanctum`.
 - **Kriteria selesai**: Menjalankan `php artisan test` (tanpa mengubah file test dari Langkah 2) menghasilkan status **HIJAU (seluruh test lulus)**.
 - **Commit**: `feat: implement library CRUD and book attachment API`

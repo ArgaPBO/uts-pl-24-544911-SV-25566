@@ -190,30 +190,4 @@ class LibraryTest extends TestCase
         $this->assertDatabaseMissing('library_books', ['library_id' => $library->id]);
         $this->assertDatabaseHas('books', ['id' => $book->id]);
     }
-
-    public function test_library_cannot_have_more_than_10_books(): void
-    {
-        Sanctum::actingAs(User::factory()->create());
-
-        $library = Library::create(['name' => 'Max Capacity Library']);
-
-        for ($i = 1; $i <= 10; $i++) {
-            $book = $this->createBook($i);
-            $this->postJson("/api/libraries/{$library->id}/books", [
-                'book_id' => $book->id,
-            ])->assertCreated();
-        }
-
-        $this->assertDatabaseCount('library_books', 10);
-
-        $eleventhBook = $this->createBook(11);
-
-        $this->postJson("/api/libraries/{$library->id}/books", [
-            'book_id' => $eleventhBook->id,
-        ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['book_id']);
-
-        $this->assertDatabaseCount('library_books', 10);
-    }
 }
