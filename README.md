@@ -46,6 +46,13 @@ Main endpoints:
 - `GET /api/books/{id}` — fetch a single book
 - `PUT /api/books/{id}` — update a book
 - `DELETE /api/books/{id}` — delete a book
+- `GET /api/libraries` — list libraries
+- `POST /api/libraries` — create a library
+- `GET /api/libraries/{id}` — fetch a single library with its books
+- `PUT /api/libraries/{id}` — update a library
+- `DELETE /api/libraries/{id}` — delete a library
+- `POST /api/libraries/{id}/books` — add an existing book to a library
+- `DELETE /api/libraries/{id}/books/{bookId}` — remove a book from a library
 
 ## Quick start with Docker
 
