@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import LoginView from './views/LoginView.vue'
 import BooksView from './views/BooksView.vue'
+import LibrariesView from './views/LibrariesView.vue'
+import LibraryDetailView from './views/LibraryDetailView.vue'
 
 const routes = [
   {
@@ -19,6 +21,18 @@ const routes = [
     path: '/books',
     name: 'books',
     component: BooksView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/libraries',
+    name: 'libraries',
+    component: LibrariesView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/libraries/:id',
+    name: 'library-detail',
+    component: LibraryDetailView,
     meta: { requiresAuth: true },
   },
 ]
