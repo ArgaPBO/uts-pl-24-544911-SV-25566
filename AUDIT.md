@@ -21,6 +21,9 @@
   - `backend/Dockerfile`: Diubah ke multi-stage build berbasis `dunglas/frankenphp:1.14.1-php8.3.37-alpine` dan `composer:2.8.12`, membuang `composer` dari stage `production`, memindahkan kepemilikan file dengan `COPY --chown=www-data:www-data`, menyiapkan direktori writable Laravel dan Caddy (`/data/caddy`, `/config/caddy`, `storage/`, `bootstrap/cache/`), serta menetapkan `USER www-data`.
   - `frontend/Dockerfile` & `frontend/nginx.conf`: Mengunci `node:22.24.0-alpine` dan `nginx:1.30.9-alpine`, mengubah Nginx agar listen di port unprivileged `8080`, menggunakan `COPY --chown=nginx:nginx` dan `chown` pada `/var/cache/nginx`, `/var/log/nginx`, `/etc/nginx/conf.d`, `/var/run/nginx.pid`, serta menetapkan `USER nginx`.
   - Memperbarui `backend/.dockerignore`, `frontend/.dockerignore`, dan menambahkan `.dockerignore` di root agar `.git`, `.env`, `node_modules/`, `vendor/`, dan file pengujian tidak masuk ke build context.
+- **Bukti Verifikasi Container**:
+  - `docker compose run --rm --no-deps backend whoami` → `www-data` (uji tulis `/app/storage/logs/test.log` → `writable_ok`).
+  - `docker compose run --rm --no-deps frontend whoami` → `nginx` (`nginx -t` → `test is successful`).
 
 ### C. Pengurangan Permukaan Terbuka (`docker-compose.yml`)
 - **Temuan**: `backend` (`8000`), `prometheus` (`9090`), `cadvisor` (`8080`), dan `node-exporter` (`9100`) sebelumnya dipublish ke host meskipun hanya diakses antar-container melalui network internal `argauts-network`.
@@ -33,10 +36,13 @@
 
 ### D. Pemindaian Otomatis Trivy
 - **Perbaikan**: Menambahkan `.github/workflows/trivy.yml` yang berjalan pada `push` (branch `main`, `dev`, `feature/**`, `features/**`) dan `schedule` mingguan (`cron: '0 2 * * 1'`), memindai filesystem (`fs`) dan image (`backend`, `frontend`) dengan filter `CRITICAL,HIGH`.
-- **Hasil Scan Lokal (`trivy fs --scanners vuln,misconfig,secret --severity CRITICAL,HIGH`)**:
-  - **Secrets**: `0` temuan.
-  - **Misconfigurations** (`backend/Dockerfile`, `frontend/Dockerfile`): `0` temuan.
-  - **Vulnerabilities**:
-    - `backend/composer.lock`: **2 HIGH** pada `laravel/framework` (`v12.70.0`) — `CVE-2026-142610` dan `CVE-2026-142612` (fixed di `12.74.0` / `13.38.0` / `13.44.1`).
-    - `frontend/package-lock.json`: **1 HIGH** pada `follow-redirects` (`1.16.1`) — `CVE-2026-116689` (fixed di `1.16.2`).
-- **Sengaja Dibiarkan**: Pembaruan versi `laravel/framework` dan `follow-redirects` di lockfile belum dilakukan pada commit hardening ini agar tidak mengubah dependensi aplikasi tanpa pengujian regresi penuh, namun dicatat sebagai tindak lanjut prioritas (`composer update laravel/framework` dan `npm audit fix`).
+- **Hasil Scan Lokal (`trivy fs` & `trivy image` dengan `--severity CRITICAL,HIGH`)**:
+  - **Filesystem (`trivy fs`)**:
+    - **Secrets**: `0` temuan.
+    - **Misconfigurations** (`backend/Dockerfile`, `frontend/Dockerfile`): `0` temuan.
+    - `backend/composer.lock`: **2 HIGH** pada `laravel/framework` `v12.70.0` (`CVE-2026-142610`, `CVE-2026-142612`, fixed di `12.74.0` / `13.38.0` / `13.44.1`).
+    - `frontend/package-lock.json`: **1 HIGH** pada `follow-redirects` `1.16.1` (`CVE-2026-116689`, fixed di `1.16.2`).
+  - **Container Image (`trivy image`)**:
+    - `kepl-backend:latest` (`alpine 3.25.0`): `0` OS/Alpine CVE, `2 HIGH` di `laravel/framework`, dan `3 HIGH` di binary `usr/local/bin/frankenphp` (`CVE-2026-116587` pada `go-jose/v3`, `CVE-2026-97044` & `CVE-2026-97047` pada `golang.org/x/net`). `0 CRITICAL`.
+    - `kepl-frontend:latest` (`alpine 3.24.4`): `3 HIGH` (`CVE-2026-140044` pada `busybox`, `busybox-binsh`, `ssl_client` `1.37.0-r31`, fixed di `1.37.0-r32`). `0 CRITICAL`.
+- **Sengaja Dibiarkan**: Pembaruan versi `laravel/framework`, `follow-redirects`, serta paket upstream di base image (`frankenphp` & `busybox` pada `nginx:1.30.9-alpine`) belum diubah pada commit hardening ini agar tidak mematahkan kompatibilitas tanpa uji regresi, dan dicatat sebagai tindak lanjut pembaruan berkala.
