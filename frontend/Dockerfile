@@ -20,6 +20,9 @@ RUN npm run build
 # Stage 2: Serve static files with non-root Nginx on Alpine
 FROM nginx:1.30.9-alpine AS production
 
+# Upgrade Alpine packages to patch OS-level CVEs (e.g. busybox)
+RUN apk upgrade --no-cache
+
 # Replace the default Nginx configuration (listens on unprivileged port 8080)
 COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 

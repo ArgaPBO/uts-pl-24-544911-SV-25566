@@ -35,14 +35,11 @@
   - `cadvisor` tetap menggunakan `privileged: true` dan mount `/var/lib/docker`, `/sys`, `/dev/kmsg` serta `node-exporter` tetap menggunakan `pid: host` dan mount `/:/host:ro` karena memang diperlukan untuk membaca metrik kontainer dan host. Risiko dimitigasi dengan menghapus eksposur portnya ke host.
 
 ### D. Pemindaian Otomatis Trivy
-- **Perbaikan**: Menambahkan `.github/workflows/trivy.yml` yang berjalan pada `push` (branch `main`, `dev`, `feature/**`, `features/**`) dan `schedule` mingguan (`cron: '0 2 * * 1'`), memindai filesystem (`fs`) dan image (`backend`, `frontend`) dengan filter `CRITICAL,HIGH`.
-- **Hasil Scan Lokal (`trivy fs` & `trivy image` dengan `--severity CRITICAL,HIGH`)**:
-  - **Filesystem (`trivy fs`)**:
-    - **Secrets**: `0` temuan.
-    - **Misconfigurations** (`backend/Dockerfile`, `frontend/Dockerfile`): `0` temuan.
-    - `backend/composer.lock`: **2 HIGH** pada `laravel/framework` `v12.70.0` (`CVE-2026-142610`, `CVE-2026-142612`, fixed di `12.74.0` / `13.38.0` / `13.44.1`).
-    - `frontend/package-lock.json`: **1 HIGH** pada `follow-redirects` `1.16.1` (`CVE-2026-116689`, fixed di `1.16.2`).
-  - **Container Image (`trivy image`)**:
-    - `kepl-backend:latest` (`alpine 3.25.0`): `0` OS/Alpine CVE, `2 HIGH` di `laravel/framework`, dan `3 HIGH` di binary `usr/local/bin/frankenphp` (`CVE-2026-116587` pada `go-jose/v3`, `CVE-2026-97044` & `CVE-2026-97047` pada `golang.org/x/net`). `0 CRITICAL`.
-    - `kepl-frontend:latest` (`alpine 3.24.4`): `3 HIGH` (`CVE-2026-140044` pada `busybox`, `busybox-binsh`, `ssl_client` `1.37.0-r31`, fixed di `1.37.0-r32`). `0 CRITICAL`.
-- **Sengaja Dibiarkan**: Pembaruan versi `laravel/framework`, `follow-redirects`, serta paket upstream di base image (`frankenphp` & `busybox` pada `nginx:1.30.9-alpine`) belum diubah pada commit hardening ini agar tidak mematahkan kompatibilitas tanpa uji regresi, dan dicatat sebagai tindak lanjut pembaruan berkala.
+- **Perbaikan**:
+  - Menambahkan [.github/workflows/trivy.yml](file:///c:/Users/Arga/Desktop/KEPL/.github/workflows/trivy.yml) (`aquasecurity/trivy-action@v0.36.0`) yang berjalan pada `push` dan `schedule` mingguan (`cron: '0 2 * * 1'`), dibatasi ke `CRITICAL,HIGH`.
+  - Memperbarui `laravel/framework` (`v12.70.0` → `v12.77.0`) di `backend/composer.lock`, `follow-redirects` (`1.16.1` → `1.16.2`) di `frontend/package-lock.json`, serta menambahkan `apk upgrade --no-cache` di `frontend/Dockerfile` untuk menutup `CVE-2026-140044` pada `busybox`.
+- **Hasil Scan Akhir (`trivy fs` & `trivy image` dengan `--severity CRITICAL,HIGH`)**:
+  - **Filesystem (`trivy fs`)**: `0 CRITICAL`, `0 HIGH` (`backend/composer.lock`: `0`, `frontend/package-lock.json`: `0`, Secrets: `0`).
+  - **Container Image (`kepl-frontend:latest`)**: `0 CRITICAL`, `0 HIGH`.
+  - **Container Image (`kepl-backend:latest`)**: `0` di `alpine`, `0` di `composer-vendor`, tersisa **3 HIGH** di binary upstream `usr/local/bin/frankenphp` (`CVE-2026-116587` pada `go-jose/v3` tanpa fix, serta `CVE-2026-97044` & `CVE-2026-97047` pada `golang.org/x/net`). `0 CRITICAL`.
+- **Sengaja Dibiarkan**: 3 CVE `HIGH` pada binary `usr/local/bin/frankenphp` berasal dari dependensi Go di dalam image resmi `dunglas/frankenphp:1.14.1-php8.3.37-alpine` (salah satunya belum memiliki versi perbaikan) sehingga tidak dapat di-patch melalui `composer` maupun `apk` tanpa menunggu rilis resmi FrankenPHP berikutnya.
