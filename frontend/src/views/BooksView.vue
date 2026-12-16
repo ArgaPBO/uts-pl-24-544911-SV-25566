@@ -143,9 +143,15 @@ onMounted(loadBooks)
         </p>
       </div>
 
-      <button class="btn btn-outline-danger" @click="logout">
-        Sign out
-      </button>
+      <div class="d-flex gap-2">
+        <router-link to="/libraries" class="btn btn-outline-primary">
+          Libraries
+        </router-link>
+
+        <button class="btn btn-outline-danger" @click="logout">
+          Sign out
+        </button>
+      </div>
     </header>
 
     <div v-if="error" class="alert alert-danger" role="alert">

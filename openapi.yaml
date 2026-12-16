@@ -1,0 +1,351 @@
+openapi: 3.0.3
+info:
+  title: Books App - Library Feature API
+  version: 1.0.0
+  description: >
+    Kontrak API untuk fitur Library (koleksi buku) dan relasi many-to-many
+    antara libraries dan books menggunakan Laravel Sanctum bearer token.
+
+servers:
+  - url: http://localhost:8000/api
+    description: Local / Docker backend server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /libraries:
+    get:
+      summary: Daftar semua library (paginated)
+      tags: [Libraries]
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Daftar library berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLibraries'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      summary: Buat library baru
+      tags: [Libraries]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryInput'
+      responses:
+        '201':
+          description: Library berhasil dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Library created successfully.
+                  data:
+                    $ref: '#/components/schemas/Library'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /libraries/{library}:
+    parameters:
+      - $ref: '#/components/parameters/LibraryId'
+
+    get:
+      summary: Detail library beserta daftar buku di dalamnya
+      tags: [Libraries]
+      responses:
+        '200':
+          description: Detail library berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LibraryDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Perbarui nama library
+      tags: [Libraries]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryInput'
+      responses:
+        '200':
+          description: Library berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Library updated successfully.
+                  data:
+                    $ref: '#/components/schemas/Library'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    delete:
+      summary: Hapus library (relasi di library_books ikut terhapus, data books tetap aman)
+      tags: [Libraries]
+      responses:
+        '200':
+          description: Library berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /libraries/{library}/books:
+    parameters:
+      - $ref: '#/components/parameters/LibraryId'
+
+    post:
+      summary: Tambahkan buku dari tabel books ke dalam library
+      description: >
+        Menambahkan relasi buku ke library. Ditolak dengan 422 jika buku tidak
+        ditemukan atau buku sudah ada di library tersebut.
+      tags: [Library Books]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachBookInput'
+      responses:
+        '201':
+          description: Buku berhasil ditambahkan ke library
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Book added to library successfully.
+                  data:
+                    $ref: '#/components/schemas/LibraryDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /libraries/{library}/books/{book}:
+    parameters:
+      - $ref: '#/components/parameters/LibraryId'
+      - $ref: '#/components/parameters/BookId'
+
+    delete:
+      summary: Hapus buku dari library
+      tags: [Library Books]
+      responses:
+        '200':
+          description: Buku berhasil dihapus dari library
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+
+  parameters:
+    LibraryId:
+      in: path
+      name: library
+      required: true
+      schema:
+        type: integer
+      description: ID library
+
+    BookId:
+      in: path
+      name: book
+      required: true
+      schema:
+        type: integer
+      description: ID book
+
+  responses:
+    Unauthorized:
+      description: Tidak terautentikasi (token tidak ada atau tidak valid)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Unauthenticated.
+
+    NotFound:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: No query results for model [App\Models\Library].
+
+    ValidationError:
+      description: Validasi input atau aturan bisnis gagal
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+
+  schemas:
+    LibraryInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          example: Bacaan Favorit
+
+    AttachBookInput:
+      type: object
+      required: [book_id]
+      properties:
+        book_id:
+          type: integer
+          example: 1
+
+    Library:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Bacaan Favorit
+        books_count:
+          type: integer
+          example: 3
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Clean Code
+        author:
+          type: string
+          example: Robert C. Martin
+        publish_year:
+          type: integer
+          example: 2008
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    LibraryDetail:
+      allOf:
+        - $ref: '#/components/schemas/Library'
+        - type: object
+          properties:
+            books:
+              type: array
+              items:
+                $ref: '#/components/schemas/Book'
+
+    PaginatedLibraries:
+      type: object
+      properties:
+        current_page:
+          type: integer
+          example: 1
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Library'
+        last_page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          example: 1
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Library deleted successfully.
+
+    ValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+          example: The given data was invalid.
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            book_id:
+              - The book is already in this library.

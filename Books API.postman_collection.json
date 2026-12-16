@@ -398,6 +398,300 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Libraries",
+      "item": [
+        {
+          "name": "List libraries",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/libraries",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "libraries"
+              ]
+            },
+            "description": "List libraries"
+          },
+          "response": []
+        },
+        {
+          "name": "Create library",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res=pm.response.json(); const id=res.data && res.data.id; if(id) pm.collectionVariables.set('library_id',String(id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bacaan Favorit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/libraries",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "libraries"
+              ]
+            },
+            "description": "Create library"
+          },
+          "response": []
+        },
+        {
+          "name": "Show library",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/libraries/{{library_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "libraries",
+                "{{library_id}}"
+              ]
+            },
+            "description": "Show library"
+          },
+          "response": []
+        },
+        {
+          "name": "Update library",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bacaan Favorit (Updated)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/libraries/{{library_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "libraries",
+                "{{library_id}}"
+              ]
+            },
+            "description": "Update library"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete library",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/libraries/{{library_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "libraries",
+                "{{library_id}}"
+              ]
+            },
+            "description": "Delete library"
+          },
+          "response": []
+        },
+        {
+          "name": "Add book to library",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": {{book_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/libraries/{{library_id}}/books",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "libraries",
+                "{{library_id}}",
+                "books"
+              ]
+            },
+            "description": "Add book to library"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove book from library",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/libraries/{{library_id}}/books/{{book_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "libraries",
+                "{{library_id}}",
+                "books",
+                "{{book_id}}"
+              ]
+            },
+            "description": "Remove book from library"
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -411,6 +705,10 @@
     },
     {
       "key": "book_id",
+      "value": "1"
+    },
+    {
+      "key": "library_id",
       "value": "1"
     }
   ]
