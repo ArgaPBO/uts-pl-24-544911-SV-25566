@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\BookController;
+use App\Http\Controllers\Api\LibraryController;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -25,6 +26,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('books', BookController::class);
+    Route::apiResource('libraries', LibraryController::class);
+    Route::post('/libraries/{library}/books', [LibraryController::class, 'attachBook']);
+    Route::delete('/libraries/{library}/books/{book}', [LibraryController::class, 'detachBook']);
 });
 
 
