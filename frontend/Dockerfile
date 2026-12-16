@@ -1,6 +1,5 @@
-
 # Stage 1: Build the Vue application
-FROM node:22-alpine AS builder
+FROM node:22.24.0-alpine AS builder
 
 WORKDIR /app
 
@@ -18,15 +17,22 @@ ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 RUN npm run build
 
 
-# Stage 2: Serve static files with Nginx
-FROM nginx:1.30.5-alpine AS production
+# Stage 2: Serve static files with non-root Nginx on Alpine
+FROM nginx:1.30.9-alpine AS production
 
-# Replace the default Nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Replace the default Nginx configuration (listens on unprivileged port 8080)
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 
-# Copy only the compiled frontend from the builder stage
-COPY --from=builder /app/dist /usr/share/nginx/html
+# Copy only the compiled frontend from the builder stage with nginx ownership
+COPY --from=builder --chown=nginx:nginx /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+# Grant nginx user write access to cache, logs, conf.d, and PID file
+RUN chown -R nginx:nginx /var/cache/nginx /var/log/nginx /etc/nginx/conf.d \
+    && touch /var/run/nginx.pid \
+    && chown nginx:nginx /var/run/nginx.pid
+
+USER nginx
+
+EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]
